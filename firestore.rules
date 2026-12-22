@@ -1,0 +1,194 @@
+rules_version = '2';
+
+service cloud.firestore {
+  match /databases/{database}/documents {
+
+    // Global safety net: deny everything unless explicitly matched below
+    match /{document=**} {
+      allow read, write: if false;
+    }
+
+    // === Global Hardened Primitives ===
+    function incoming() {
+      return request.resource.data;
+    }
+
+    function existing() {
+      return resource.data;
+    }
+
+    function isSignedIn() {
+      return request.auth != null;
+    }
+
+    function isVerified() {
+      return isSignedIn() && request.auth.token.email_verified == true;
+    }
+
+    function isValidId(id) {
+      return id is string && id.size() >= 1 && id.size() <= 128 && id.matches('^[a-zA-Z0-9_\\-]+$');
+    }
+
+    function isVerifiedOwner(userId) {
+      return isVerified() && request.auth.uid == userId;
+    }
+
+    function isBoundedStringList(arr, maxLen) {
+      return arr is list &&
+        arr.size() <= maxLen &&
+        (arr.size() == 0 || (arr[0] is string && arr[0].size() <= 400));
+    }
+
+    // === Entity Validation Blueprints (strictly matching firebase-blueprint.json) ===
+    function isValidUserProfile(data, userId) {
+      return data.uid is string && data.uid == userId && data.uid.size() <= 128 &&
+        data.uid.matches('^[a-zA-Z0-9_\\-]+$') &&
+        (!('displayName' in data) || (data.displayName is string && data.displayName.size() <= 120)) &&
+        (!('email' in data) || (data.email is string && data.email.size() <= 200)) &&
+        (!('photoURL' in data) || (data.photoURL is string && data.photoURL.size() <= 500)) &&
+        data.preferredLanguage in ['en', 'so', 'mixed'] &&
+        data.uiLanguage in ['en', 'so'] &&
+        data.messageLength in ['short', 'medium'] &&
+        data.vibe in ['casual', 'funny', 'serious', 'romantic'] &&
+        data.approach in ['direct', 'playful'] &&
+        data.onboardingCompleted is bool &&
+        (!('likedTones' in data) || isBoundedStringList(data.likedTones, 10)) &&
+        (!('dislikedTones' in data) || isBoundedStringList(data.dislikedTones, 10)) &&
+        (!('styleNotes' in data) || (data.styleNotes is string && data.styleNotes.size() <= 300)) &&
+        data.createdAt is timestamp &&
+        data.updatedAt is timestamp;
+    }
+
+    function isValidConversation(data, userId) {
+      return data.ownerId is string && data.ownerId == userId && data.ownerId.size() <= 128 &&
+        data.ownerId.matches('^[a-zA-Z0-9_\\-]+$') &&
+        data.title is string && data.title.size() >= 1 && data.title.size() <= 120 &&
+        data.personName is string && data.personName.size() >= 1 && data.personName.size() <= 80 &&
+        data.mode in ['new-girl', 'relationship', 'screenshot', 'smart-reply', 'coach', 'generator'] &&
+        data.platform in ['whatsapp', 'instagram', 'messenger', 'telegram', 'other'] &&
+        data.language in ['en', 'so', 'mixed'] &&
+        (!('summary' in data) || (data.summary is string && data.summary.size() <= 1500)) &&
+        (!('lastMessagePreview' in data) || (data.lastMessagePreview is string && data.lastMessagePreview.size() <= 300)) &&
+        data.turnCount is number && data.turnCount >= 0 && data.turnCount <= 100000 &&
+        data.createdAt is timestamp &&
+        data.updatedAt is timestamp;
+    }
+
+    function isValidMessage(data, userId) {
+      return data.ownerId is string && data.ownerId == userId && data.ownerId.size() <= 128 &&
+        data.ownerId.matches('^[a-zA-Z0-9_\\-]+$') &&
+        data.role in ['user', 'zuko'] &&
+        data.kind in ['screenshot', 'reply', 'coach', 'generator', 'note'] &&
+        data.text is string && data.text.size() <= 4000 &&
+        (!('transcriptText' in data) || (data.transcriptText is string && data.transcriptText.size() <= 6000)) &&
+        (!('replyStyle' in data) || (data.replyStyle is string && data.replyStyle.size() <= 40)) &&
+        (!('analysisSummary' in data) || (data.analysisSummary is string && data.analysisSummary.size() <= 2000)) &&
+        (!('suggestedReplies' in data) || isBoundedStringList(data.suggestedReplies, 8)) &&
+        data.createdAt is timestamp;
+    }
+
+    // === /users/{userId} — Private PII & Communication Style ===
+    match /users/{userId} {
+      allow get: if isValidId(userId) && isVerifiedOwner(userId);
+      allow list: if false;
+
+      allow create: if isValidId(userId) &&
+        isVerifiedOwner(userId) &&
+        incoming().keys().hasAll([
+          'uid', 'preferredLanguage', 'uiLanguage', 'messageLength',
+          'vibe', 'approach', 'onboardingCompleted', 'createdAt', 'updatedAt'
+        ]) &&
+        incoming().keys().hasOnly([
+          'uid', 'displayName', 'email', 'photoURL',
+          'preferredLanguage', 'uiLanguage', 'messageLength',
+          'vibe', 'approach', 'onboardingCompleted',
+          'likedTones', 'dislikedTones', 'styleNotes',
+          'createdAt', 'updatedAt'
+        ]) &&
+        isValidUserProfile(incoming(), userId) &&
+        incoming().createdAt == request.time &&
+        incoming().updatedAt == request.time;
+
+      allow update: if isValidId(userId) &&
+        isVerifiedOwner(userId) &&
+        isValidUserProfile(incoming(), userId) &&
+        incoming().uid == existing().uid &&
+        incoming().createdAt == existing().createdAt &&
+        incoming().updatedAt == request.time &&
+        incoming().diff(existing()).affectedKeys().hasOnly([
+          'displayName', 'photoURL',
+          'preferredLanguage', 'uiLanguage', 'messageLength',
+          'vibe', 'approach', 'onboardingCompleted',
+          'likedTones', 'dislikedTones', 'styleNotes',
+          'updatedAt'
+        ]);
+
+      allow delete: if false;
+
+      // === /users/{userId}/conversations/{conversationId} ===
+      match /conversations/{conversationId} {
+        allow get: if isValidId(userId) && isValidId(conversationId) &&
+          isVerifiedOwner(userId) && existing().ownerId == request.auth.uid;
+
+        allow list: if isVerifiedOwner(userId) && existing().ownerId == request.auth.uid;
+
+        allow create: if isValidId(userId) && isValidId(conversationId) &&
+          isVerifiedOwner(userId) &&
+          incoming().keys().hasAll([
+            'ownerId', 'title', 'personName', 'mode', 'platform',
+            'language', 'turnCount', 'createdAt', 'updatedAt'
+          ]) &&
+          incoming().keys().hasOnly([
+            'ownerId', 'title', 'personName', 'mode', 'platform',
+            'language', 'summary', 'lastMessagePreview',
+            'turnCount', 'createdAt', 'updatedAt'
+          ]) &&
+          isValidConversation(incoming(), userId) &&
+          incoming().turnCount == 0 &&
+          incoming().createdAt == request.time &&
+          incoming().updatedAt == request.time;
+
+        allow update: if isValidId(userId) && isValidId(conversationId) &&
+          isVerifiedOwner(userId) &&
+          isValidConversation(incoming(), userId) &&
+          existing().ownerId == request.auth.uid &&
+          incoming().ownerId == existing().ownerId &&
+          incoming().createdAt == existing().createdAt &&
+          incoming().updatedAt == request.time &&
+          (
+            // Action: Rename profile
+            incoming().diff(existing()).affectedKeys().hasOnly(['title', 'personName', 'updatedAt']) ||
+            // Action: Record new turn metadata / summary
+            incoming().diff(existing()).affectedKeys().hasOnly(['lastMessagePreview', 'summary', 'turnCount', 'updatedAt'])
+          );
+
+        allow delete: if isValidId(userId) && isValidId(conversationId) &&
+          isVerifiedOwner(userId) && existing().ownerId == request.auth.uid;
+
+        // === /users/{userId}/conversations/{conversationId}/messages/{messageId} ===
+        match /messages/{messageId} {
+          allow get: if isValidId(userId) && isValidId(conversationId) && isValidId(messageId) &&
+            isVerifiedOwner(userId) && existing().ownerId == request.auth.uid;
+
+          allow list: if isVerifiedOwner(userId) && existing().ownerId == request.auth.uid;
+
+          allow create: if isValidId(userId) && isValidId(conversationId) && isValidId(messageId) &&
+            isVerifiedOwner(userId) &&
+            incoming().keys().hasAll(['ownerId', 'role', 'kind', 'text', 'createdAt']) &&
+            incoming().keys().hasOnly([
+              'ownerId', 'role', 'kind', 'text', 'transcriptText',
+              'replyStyle', 'analysisSummary', 'suggestedReplies', 'createdAt'
+            ]) &&
+            isValidMessage(incoming(), userId) &&
+            incoming().createdAt == request.time &&
+            exists(/databases/$(database)/documents/users/$(userId)/conversations/$(conversationId));
+
+          allow update: if false;
+
+          allow delete: if isValidId(userId) && isValidId(conversationId) && isValidId(messageId) &&
+            isVerifiedOwner(userId) && existing().ownerId == request.auth.uid;
+        }
+      }
+    }
+  }
+}

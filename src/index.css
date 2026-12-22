@@ -1,0 +1,534 @@
+@import "tailwindcss";
+@custom-variant dark (&:where(.dark, .dark *));
+
+@property --zuko-border-angle {
+  syntax: '<angle>';
+  initial-value: 0deg;
+  inherits: false;
+}
+
+@layer base {
+  :root {
+    --font-display: 'Outfit', system-ui, sans-serif;
+    --font-sans: 'DM Sans', system-ui, sans-serif;
+    --font-mono: 'JetBrains Mono', ui-monospace, monospace;
+    --zuko-bg: #F6F3ED;
+    --zuko-surface: rgba(255, 253, 249, 0.84);
+    --zuko-surface-solid: #FFFDFA;
+    --zuko-elevated: #ECE6DA;
+    --zuko-border: rgba(28, 22, 14, 0.1);
+    --zuko-accent: #8F6226;
+    --zuko-accent-soft: rgba(168, 120, 52, 0.14);
+    --zuko-accent-bright: #C4914B;
+    --zuko-bronze: #7E4E24;
+    --zuko-glow: rgba(196, 145, 75, 0.2);
+    --zuko-bronze-glow: rgba(143, 93, 46, 0.14);
+  }
+
+  .dark {
+    --zuko-bg: #040406;
+    --zuko-surface: rgba(12, 12, 17, 0.72);
+    --zuko-surface-solid: #0C0C11;
+    --zuko-elevated: #14141C;
+    --zuko-border: rgba(235, 212, 168, 0.11);
+    --zuko-accent: #D7B472;
+    --zuko-accent-soft: rgba(215, 180, 114, 0.14);
+    --zuko-accent-bright: #F4DFB0;
+    --zuko-bronze: #9D6A3B;
+    --zuko-glow: rgba(215, 180, 114, 0.22);
+    --zuko-bronze-glow: rgba(157, 106, 59, 0.16);
+  }
+
+  html {
+    font-family: var(--font-sans);
+    scroll-behavior: smooth;
+    background-color: var(--zuko-bg);
+    -webkit-font-smoothing: antialiased;
+    -moz-osx-font-smoothing: grayscale;
+  }
+
+  h1, h2, h3, h4, .font-display {
+    font-family: var(--font-display);
+  }
+
+  .font-mono {
+    font-family: var(--font-mono);
+  }
+
+  body {
+    overflow-x: hidden;
+    background-color: var(--zuko-bg);
+  }
+}
+
+.text-balance {
+  text-wrap: balance;
+}
+
+.tabular-nums {
+  font-variant-numeric: tabular-nums;
+}
+
+/* Signature Champagne-Gold & Bronze Typography */
+.zuko-gold-text {
+  background: linear-gradient(135deg, #FBF0D6 0%, #DFBE80 42%, #B98743 78%, #8F602B 100%);
+  -webkit-background-clip: text;
+  background-clip: text;
+  color: transparent;
+}
+
+:root:not(.dark) .zuko-gold-text {
+  background: linear-gradient(135deg, #B9833C 0%, #8C5B21 52%, #684015 100%);
+  -webkit-background-clip: text;
+  background-clip: text;
+  color: transparent;
+}
+
+/* Unified Luxury Obsidian Glass Surface */
+.zuko-glass {
+  background: var(--zuko-surface);
+  backdrop-filter: blur(20px);
+  -webkit-backdrop-filter: blur(20px);
+  border: 1px solid var(--zuko-border);
+  box-shadow:
+    inset 0 1px 0 0 rgba(247, 229, 189, 0.08),
+    inset 0 -1px 0 0 rgba(0, 0, 0, 0.35),
+    0 20px 44px -26px rgba(0, 0, 0, 0.72);
+}
+
+:root:not(.dark) .zuko-glass {
+  box-shadow:
+    inset 0 1px 0 0 rgba(255, 255, 255, 0.9),
+    0 14px 36px -22px rgba(32, 24, 14, 0.16);
+}
+
+/* Animated Conic Border (Composer Focus & Best Reply Highlight) */
+.zuko-animated-border {
+  position: relative;
+}
+
+.zuko-animated-border::before {
+  content: '';
+  position: absolute;
+  inset: -1px;
+  border-radius: inherit;
+  padding: 1px;
+  background: conic-gradient(
+    from var(--zuko-border-angle),
+    rgba(215, 180, 114, 0.06) 0deg,
+    rgba(244, 223, 176, 0.75) 55deg,
+    rgba(157, 106, 59, 0.55) 105deg,
+    rgba(215, 180, 114, 0.05) 160deg,
+    rgba(215, 180, 114, 0.05) 260deg,
+    rgba(235, 206, 148, 0.45) 315deg,
+    rgba(215, 180, 114, 0.06) 360deg
+  );
+  -webkit-mask: linear-gradient(#000 0 0) content-box, linear-gradient(#000 0 0);
+  -webkit-mask-composite: xor;
+  mask-composite: exclude;
+  pointer-events: none;
+  opacity: 0;
+  transition: opacity 280ms ease;
+  animation: zukoBorderSpin 6.5s linear infinite;
+}
+
+.zuko-animated-border.is-active::before,
+.zuko-animated-border:focus-within::before,
+.zuko-animated-border:hover::before {
+  opacity: 1;
+}
+
+/* Metallic Champagne Gold Primary Button */
+.zuko-btn-gold {
+  position: relative;
+  overflow: hidden;
+  background: linear-gradient(135deg, #F0D69D 0%, #CFA55E 48%, #9B6A32 100%);
+  color: #080708;
+  box-shadow:
+    inset 0 1px 0 rgba(255, 249, 234, 0.65),
+    0 12px 28px -12px rgba(215, 180, 114, 0.55);
+  transition: transform 160ms cubic-bezier(0.16, 1, 0.3, 1),
+    filter 180ms ease,
+    box-shadow 180ms ease;
+}
+
+:root:not(.dark) .zuko-btn-gold {
+  background: linear-gradient(135deg, #BC863F 0%, #986327 54%, #754719 100%);
+  color: #FFFFFF;
+  box-shadow:
+    inset 0 1px 0 rgba(255, 238, 204, 0.38),
+    0 10px 24px -12px rgba(138, 92, 36, 0.45);
+}
+
+.zuko-btn-gold::after {
+  content: '';
+  position: absolute;
+  inset: 0;
+  background: linear-gradient(
+    115deg,
+    transparent 18%,
+    rgba(255, 250, 238, 0.46) 50%,
+    transparent 82%
+  );
+  transform: translateX(-120%);
+  transition: transform 640ms cubic-bezier(0.16, 1, 0.3, 1);
+  pointer-events: none;
+}
+
+.zuko-btn-gold:hover:not(:disabled)::after {
+  transform: translateX(120%);
+}
+
+.zuko-btn-gold:hover:not(:disabled) {
+  filter: brightness(1.06);
+  transform: translateY(-1px);
+  box-shadow:
+    inset 0 1px 0 rgba(255, 249, 234, 0.7),
+    0 16px 34px -12px rgba(215, 180, 114, 0.68);
+}
+
+.zuko-btn-gold:active:not(:disabled) {
+  transform: scale(0.972);
+}
+
+/* 3D Perspective Utilities */
+.perspective-1000 {
+  perspective: 1000px;
+}
+
+.preserve-3d {
+  transform-style: preserve-3d;
+}
+
+/* Interactive 3D Pointer Tilt Surface */
+.zuko-tilt-card {
+  position: relative;
+  transform-style: preserve-3d;
+  transition: transform 240ms cubic-bezier(0.16, 1, 0.3, 1),
+    border-color 220ms ease,
+    box-shadow 220ms ease;
+  will-change: transform;
+}
+
+.zuko-tilt-card::before {
+  content: '';
+  position: absolute;
+  inset: 0;
+  border-radius: inherit;
+  background: radial-gradient(
+    360px circle at var(--mx, 50%) var(--my, 35%),
+    rgba(215, 180, 114, 0.16),
+    transparent 62%
+  );
+  opacity: 0;
+  transition: opacity 240ms ease;
+  pointer-events: none;
+  z-index: 1;
+}
+
+.zuko-tilt-card:hover::before {
+  opacity: 1;
+}
+
+/* Subtle Compositor-Only Keyframes */
+@keyframes zukoBorderSpin {
+  to {
+    --zuko-border-angle: 360deg;
+  }
+}
+
+@keyframes zukoFadeUp {
+  from {
+    opacity: 0;
+    transform: translate3d(0, 14px, 0) scale(0.986);
+  }
+  to {
+    opacity: 1;
+    transform: translate3d(0, 0, 0) scale(1);
+  }
+}
+
+@keyframes zukoStaggerWord {
+  from {
+    opacity: 0;
+    transform: translate3d(0, 18px, 0) rotateX(18deg);
+  }
+  to {
+    opacity: 1;
+    transform: translate3d(0, 0, 0) rotateX(0deg);
+  }
+}
+
+@keyframes zukoPageEnter {
+  from {
+    opacity: 0;
+    transform: perspective(1200px) translate3d(0, 12px, -14px) scale(0.988);
+  }
+  to {
+    opacity: 1;
+    transform: perspective(1200px) translate3d(0, 0, 0) scale(1);
+  }
+}
+
+@keyframes zukoPopIn {
+  0% {
+    opacity: 0.6;
+    transform: scale(0.91);
+  }
+  100% {
+    opacity: 1;
+    transform: scale(1);
+  }
+}
+
+@keyframes zukoLogoEnter {
+  from {
+    opacity: 0;
+    transform: perspective(900px) scale(0.84) rotateY(-24deg);
+  }
+  to {
+    opacity: 1;
+    transform: perspective(900px) scale(1) rotateY(0deg);
+  }
+}
+
+@keyframes zukoMedallionSpin {
+  0% {
+    transform: translate3d(0, 0, 0) rotateY(-12deg) rotateX(5deg);
+  }
+  25% {
+    transform: translate3d(0, -6px, 0) rotateY(10deg) rotateX(-3deg);
+  }
+  50% {
+    transform: translate3d(0, -8px, 0) rotateY(14deg) rotateX(4deg);
+  }
+  75% {
+    transform: translate3d(0, -3px, 0) rotateY(-8deg) rotateX(-4deg);
+  }
+  100% {
+    transform: translate3d(0, 0, 0) rotateY(-12deg) rotateX(5deg);
+  }
+}
+
+@keyframes zukoTapBurst {
+  0% {
+    opacity: 0.75;
+    transform: scale(0.92);
+  }
+  100% {
+    opacity: 0;
+    transform: scale(1.65);
+  }
+}
+
+@keyframes zukoTapSpin {
+  0% {
+    transform: rotateY(0deg) scale(1);
+  }
+  45% {
+    transform: rotateY(180deg) scale(1.06);
+  }
+  100% {
+    transform: rotateY(360deg) scale(1);
+  }
+}
+
+@keyframes zukoFloatSoft {
+  0%, 100% {
+    transform: translate3d(0, 0, 0);
+  }
+  50% {
+    transform: translate3d(0, -5px, 0);
+  }
+}
+
+@keyframes zukoOrbit {
+  from {
+    transform: rotateX(72deg) rotateZ(0deg);
+  }
+  to {
+    transform: rotateX(72deg) rotateZ(360deg);
+  }
+}
+
+@keyframes zukoOrbitReverse {
+  from {
+    transform: rotateX(68deg) rotateY(18deg) rotateZ(360deg);
+  }
+  to {
+    transform: rotateX(68deg) rotateY(18deg) rotateZ(0deg);
+  }
+}
+
+@keyframes zukoAmbientDrift {
+  0%, 100% {
+    transform: translate3d(0, 0, 0) scale(1);
+  }
+  50% {
+    transform: translate3d(26px, -18px, 0) scale(1.07);
+  }
+}
+
+@keyframes zukoShimmer {
+  0% {
+    transform: translateX(-110%);
+  }
+  100% {
+    transform: translateX(220%);
+  }
+}
+
+@keyframes zukoScanline {
+  0%, 100% {
+    transform: translateY(-20px);
+    opacity: 0.25;
+  }
+  50% {
+    transform: translateY(22px);
+    opacity: 0.95;
+  }
+}
+
+@keyframes zukoCopyFlash {
+  0% {
+    opacity: 0;
+    transform: scale(0.97);
+  }
+  30% {
+    opacity: 1;
+    transform: scale(1.015);
+  }
+  100% {
+    opacity: 0;
+    transform: scale(1.03);
+  }
+}
+
+@keyframes zukoTypingPulse {
+  0%, 100% {
+    opacity: 0.45;
+  }
+  50% {
+    opacity: 1;
+  }
+}
+
+.animate-fade-up {
+  animation: zukoFadeUp 280ms cubic-bezier(0.16, 1, 0.3, 1) both;
+}
+
+.animate-stagger-word {
+  display: inline-block;
+  animation: zukoStaggerWord 520ms cubic-bezier(0.16, 1, 0.3, 1) both;
+}
+
+.animate-page-enter {
+  animation: zukoPageEnter 320ms cubic-bezier(0.16, 1, 0.3, 1) both;
+}
+
+.animate-pop-in {
+  animation: zukoPopIn 200ms cubic-bezier(0.16, 1, 0.3, 1) both;
+}
+
+.animate-logo-enter {
+  animation: zukoLogoEnter 680ms cubic-bezier(0.16, 1, 0.3, 1) both;
+}
+
+.animate-zuko-medallion {
+  animation: zukoMedallionSpin 9.5s ease-in-out infinite;
+}
+
+.animate-zuko-tap-spin {
+  animation: zukoTapSpin 580ms cubic-bezier(0.22, 1, 0.36, 1) both;
+}
+
+.animate-zuko-tap-burst {
+  animation: zukoTapBurst 620ms cubic-bezier(0.16, 1, 0.3, 1) both;
+}
+
+.animate-zuko-float-soft {
+  animation: zukoFloatSoft 4.2s ease-in-out infinite;
+}
+
+.animate-zuko-orbit {
+  animation: zukoOrbit 15s linear infinite;
+}
+
+.animate-zuko-orbit-fast {
+  animation: zukoOrbit 2.2s linear infinite;
+}
+
+.animate-zuko-orbit-reverse {
+  animation: zukoOrbitReverse 22s linear infinite;
+}
+
+.animate-ambient-drift {
+  animation: zukoAmbientDrift 16s ease-in-out infinite;
+}
+
+.animate-zuko-scanline {
+  animation: zukoScanline 3.2s ease-in-out infinite;
+}
+
+.animate-zuko-shimmer {
+  animation: zukoShimmer 2.4s cubic-bezier(0.4, 0, 0.2, 1) infinite;
+}
+
+.animate-copy-flash {
+  animation: zukoCopyFlash 520ms ease-out both;
+}
+
+.animate-typing-pulse {
+  animation: zukoTypingPulse 1.4s ease-in-out infinite;
+}
+
+/* Scroll Reveal */
+.zuko-reveal {
+  opacity: 0;
+  transform: translate3d(0, 16px, 0);
+  transition: opacity 420ms cubic-bezier(0.16, 1, 0.3, 1),
+    transform 420ms cubic-bezier(0.16, 1, 0.3, 1);
+}
+
+.zuko-reveal.is-visible {
+  opacity: 1;
+  transform: translate3d(0, 0, 0);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *, *::before, *::after {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+    scroll-behavior: auto !important;
+  }
+  .zuko-reveal {
+    opacity: 1;
+    transform: none;
+  }
+  .zuko-tilt-card {
+    transform: none !important;
+  }
+}
+
+::-webkit-scrollbar {
+  width: 6px;
+  height: 6px;
+}
+
+::-webkit-scrollbar-track {
+  background: transparent;
+}
+
+::-webkit-scrollbar-thumb {
+  background: rgba(168, 146, 114, 0.24);
+  border-radius: 9999px;
+}
+
+::-webkit-scrollbar-thumb:hover {
+  background: rgba(215, 180, 114, 0.45);
+}
+
+.pb-safe {
+  padding-bottom: env(safe-area-inset-bottom, 0px);
+}

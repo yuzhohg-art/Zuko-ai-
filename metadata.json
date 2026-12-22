@@ -1,0 +1,6 @@
+{
+  "name": "ZUKO AI",
+  "description": "Your personal dating, relationship, and natural communication assistant with multimodal screenshot analysis and Somali & English Smart Reply.",
+  "requestFramePermissions": [],
+  "majorCapabilities": ["MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"]
+}

@@ -1,0 +1,77 @@
+{
+  "entities": {
+    "UserProfile": {
+      "title": "UserProfile",
+      "description": "Private user account profile and personal communication style preferences.",
+      "type": "object",
+      "properties": {
+        "uid": { "type": "string", "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "displayName": { "type": "string", "maxLength": 120 },
+        "email": { "type": "string", "format": "email", "maxLength": 200 },
+        "photoURL": { "type": "string", "maxLength": 500 },
+        "preferredLanguage": { "type": "string", "enum": ["en", "so", "mixed"] },
+        "uiLanguage": { "type": "string", "enum": ["en", "so"] },
+        "messageLength": { "type": "string", "enum": ["short", "medium"] },
+        "vibe": { "type": "string", "enum": ["casual", "funny", "serious", "romantic"] },
+        "approach": { "type": "string", "enum": ["direct", "playful"] },
+        "onboardingCompleted": { "type": "boolean" },
+        "likedTones": { "type": "array", "description": "Up to 10 liked reply style keys." },
+        "dislikedTones": { "type": "array", "description": "Up to 10 disliked reply style keys." },
+        "styleNotes": { "type": "string", "maxLength": 300 },
+        "createdAt": { "type": "string", "format": "date-time" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["uid", "preferredLanguage", "uiLanguage", "messageLength", "vibe", "approach", "onboardingCompleted", "createdAt", "updatedAt"]
+    },
+    "ConversationProfile": {
+      "title": "ConversationProfile",
+      "description": "Separate conversation session per person so context stays isolated.",
+      "type": "object",
+      "properties": {
+        "ownerId": { "type": "string", "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "title": { "type": "string", "maxLength": 120 },
+        "personName": { "type": "string", "maxLength": 80 },
+        "mode": { "type": "string", "enum": ["new-girl", "relationship", "screenshot", "smart-reply", "coach", "generator"] },
+        "platform": { "type": "string", "enum": ["whatsapp", "instagram", "messenger", "telegram", "other"] },
+        "language": { "type": "string", "enum": ["en", "so", "mixed"] },
+        "summary": { "type": "string", "maxLength": 1500 },
+        "lastMessagePreview": { "type": "string", "maxLength": 300 },
+        "turnCount": { "type": "number" },
+        "createdAt": { "type": "string", "format": "date-time" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["ownerId", "title", "personName", "mode", "platform", "language", "turnCount", "createdAt", "updatedAt"]
+    },
+    "ConversationMessage": {
+      "title": "ConversationMessage",
+      "description": "Individual turn within a saved conversation profile (never stores raw image blobs).",
+      "type": "object",
+      "properties": {
+        "ownerId": { "type": "string", "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "role": { "type": "string", "enum": ["user", "zuko"] },
+        "kind": { "type": "string", "enum": ["screenshot", "reply", "coach", "generator", "note"] },
+        "text": { "type": "string", "maxLength": 4000 },
+        "transcriptText": { "type": "string", "maxLength": 6000 },
+        "replyStyle": { "type": "string", "maxLength": 40 },
+        "analysisSummary": { "type": "string", "maxLength": 2000 },
+        "suggestedReplies": { "type": "array", "description": "Up to 8 suggested reply strings." },
+        "createdAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["ownerId", "role", "kind", "text", "createdAt"]
+    }
+  },
+  "firestore": {
+    "/users/{userId}": {
+      "schema": { "$ref": "#/entities/UserProfile" },
+      "description": "Private user account profile and personal communication style preferences."
+    },
+    "/users/{userId}/conversations/{conversationId}": {
+      "schema": { "$ref": "#/entities/ConversationProfile" },
+      "description": "User-owned conversation profiles keeping different people isolated."
+    },
+    "/users/{userId}/conversations/{conversationId}/messages/{messageId}": {
+      "schema": { "$ref": "#/entities/ConversationMessage" },
+      "description": "Turn history entries belonging to a user's conversation profile."
+    }
+  }
+}
